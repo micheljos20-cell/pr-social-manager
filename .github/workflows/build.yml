@@ -34,8 +34,10 @@ jobs:
       - name: Construire APK
         run: |
           cd "$PROJECT_DIR"
-          yes | buildozer android debug
-
+          buildozer android debug || true
+          SDKMANAGER=$(find "$HOME/.buildozer" -name sdkmanager -type f | head -n 1)
+          yes | "$SDKMANAGER" --licenses
+          buildozer android debug
       - name: Recuperer APK
         uses: actions/upload-artifact@v4
         with:

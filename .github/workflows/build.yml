@@ -1,0 +1,41 @@
+name: Build PR Social Manager APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Recuperer le projet
+        uses: actions/checkout@v4
+
+      - name: Installer les dependances
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip build-essential autoconf libtool pkg-config zlib1g-dev libncurses5-dev cmake libffi-dev libssl-dev
+          python -m pip install --upgrade pip setuptools wheel
+          pip install buildozer cython==0.29.36
+
+      - name: Extraire le projet
+        run: |
+          unzip -o pr_social_manager_projet.zip -d project
+          SPEC_FILE=$(find project -name buildozer.spec -print -quit)
+          if [ -z "$SPEC_FILE" ]; then
+            echo "Fichier buildozer.spec introuvable"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SPEC_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+
+      - name: Construire APK
+        run: |
+          cd "$PROJECT_DIR"
+          buildozer android debug
+
+      - name: Recuperer APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PR-SOCIAL-Manager-APK
+          path: ${{ env.PROJECT_DIR }}/bin/*.apk

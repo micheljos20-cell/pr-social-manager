@@ -20,7 +20,7 @@ jobs:
 
       - name: Extraire le projet
         run: |
-          unzip -o pr_social_manager_projet.zip -d project
+          unzip -o "pr_social_manager_projet (2).zip" -d project
           SPEC_FILE=$(find project -name buildozer.spec -print -quit)
           if [ -z "$SPEC_FILE" ]; then
             echo "Fichier buildozer.spec introuvable"

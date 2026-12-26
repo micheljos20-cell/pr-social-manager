@@ -34,7 +34,7 @@ jobs:
       - name: Construire APK
         run: |
           cd "$PROJECT_DIR"
-          buildozer android debug
+          yes | buildozer android debug
 
       - name: Recuperer APK
         uses: actions/upload-artifact@v4

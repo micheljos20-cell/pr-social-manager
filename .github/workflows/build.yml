@@ -31,28 +31,16 @@ jobs:
           PROJECT_DIR=$(dirname "$SPEC_FILE")
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
-      - name: Construire APK
+           - name: Construire APK
         run: |
           cd "$PROJECT_DIR"
 
           sed -i 's/^android.minapi = 23/android.minapi = 24/' buildozer.spec
+          sed -i 's/^android.api = 33/android.api = 36/' buildozer.spec
+
+          sed -i '/^\[app\]/a p4a.branch = develop' buildozer.spec
+          sed -i '/^\[app\]/a android.ndk = 29' buildozer.spec
           sed -i '/^\[app\]/a android.accept_sdk_license = True' buildozer.spec
-
-          buildozer android debug || true
-
-          SDK="$HOME/.buildozer/android/platform/android-sdk"
-          SDKMANAGER=$(find "$SDK" -name sdkmanager -type f | head -n 1)
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "sdkmanager introuvable"
-            exit 1
-          fi
-
-          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses || true
-
-          "$SDKMANAGER" --sdk_root="$SDK" "platform-tools" "platforms;android-33" "build-tools;35.0.0"
-
-          sed -i '/^\[app\]/a android.skip_update = True' buildozer.spec
 
           buildozer android debug
       - name: Recuperer APK

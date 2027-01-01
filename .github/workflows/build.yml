@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -31,7 +32,7 @@ jobs:
           PROJECT_DIR=$(dirname "$SPEC_FILE")
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
-           - name: Construire APK
+      - name: Construire APK
         run: |
           cd "$PROJECT_DIR"
 
@@ -43,6 +44,7 @@ jobs:
           sed -i '/^\[app\]/a android.accept_sdk_license = True' buildozer.spec
 
           buildozer android debug
+
       - name: Recuperer APK
         uses: actions/upload-artifact@v4
         with:

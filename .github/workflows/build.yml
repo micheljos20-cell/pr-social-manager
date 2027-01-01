@@ -41,10 +41,22 @@ jobs:
 
           sed -i '/^\[app\]/a p4a.branch = develop' buildozer.spec
           sed -i '/^\[app\]/a android.ndk = 29' buildozer.spec
+          sed -i '/^\[app\]/a android.build_tools_version = 35.0.0' buildozer.spec
           sed -i '/^\[app\]/a android.accept_sdk_license = True' buildozer.spec
 
-          buildozer android debug
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          SDKMANAGER=$(find "$SDK" -name sdkmanager -type f | head -n 1)
 
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager introuvable"
+            exit 1
+          fi
+
+          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses || true
+
+          "$SDKMANAGER" --sdk_root="$SDK" "platform-tools" "platforms;android-36" "build-tools;35.0.0"
+
+          buildozer android debug
       - name: Recuperer APK
         uses: actions/upload-artifact@v4
         with:
